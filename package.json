@@ -1,0 +1,71 @@
+{
+  "name": "athena-local-demo",
+  "version": "1.1.11",
+  "description": "Athena local exam practice demo",
+  "license": "MIT",
+  "author": {
+    "name": "Newton School Developers",
+    "email": "tech@newtonschool.co",
+    "url": "https://newtonschool.co"
+  },
+  "main": "dist/main/main/index.js",
+  "scripts": {
+    "dev": "NODE_ENV=development concurrently -k \"npm:dev:main\" \"npm:dev:preload\" \"npm:dev:renderer\" \"npm:launch\"",
+    "dev:main": "tsc -p tsconfig.main.json --watch --preserveWatchOutput",
+    "dev:preload": "tsc -p tsconfig.preload.json --watch --preserveWatchOutput",
+    "dev:renderer": "webpack serve --config webpack.renderer.config.js --mode development",
+    "launch": "wait-on dist/main/main/index.js dist/preload/preload/index.js http-get://localhost:9080 && electron .",
+    "build": "npm run build:main && npm run build:preload && npm run build:renderer",
+    "build:main": "tsc -p tsconfig.main.json",
+    "build:preload": "tsc -p tsconfig.preload.json",
+    "build:renderer": "webpack --config webpack.renderer.config.js --mode production",
+    "typecheck": "tsc --noEmit -p tsconfig.main.json && tsc --noEmit -p tsconfig.preload.json && tsc --noEmit -p tsconfig.renderer.json",
+    "test": "npm run build:main && node --test tests/*.test.cjs",
+    "start": "npm run build && electron .",
+    "package": "npm run build && electron-builder --mac"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
+    "concurrently": "^8.2.0",
+    "css-loader": "^6.8.0",
+    "electron": "^28.0.0",
+    "electron-builder": "^24.6.0",
+    "html-webpack-plugin": "^5.5.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "style-loader": "^3.3.0",
+    "ts-loader": "^9.5.0",
+    "typescript": "^5.3.0",
+    "wait-on": "^7.2.0",
+    "webpack": "^5.89.0",
+    "webpack-cli": "^5.1.0",
+    "webpack-dev-server": "^4.15.0"
+  },
+  "build": {
+    "appId": "co.newtonschool.athena.demo",
+    "productName": "Athena Local Demo",
+    "mac": {
+      "category": "public.app-category.education",
+      "extendInfo": {
+        "NSCameraUsageDescription": "Athena takes optional camera stills every 7 seconds during an active practice exam after the student starts capture. Images stay on this device and are never uploaded."
+      },
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    },
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "release"
+    }
+  },
+  "allowScripts": {
+    "electron@28.3.3": true
+  }
+}
